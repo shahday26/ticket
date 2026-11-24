@@ -1,0 +1,60 @@
+name: Image scan
+
+# Scans the images we run for known vulnerabilities (Trivy). Separate from CI so a newly published CVE
+# in a base image doesn't block unrelated pull requests: it runs on changes to what goes into the
+# images, on main, and every Monday.
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - pyproject.toml
+      - uv.lock
+      - compose.yaml
+      - .github/workflows/security.yml
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    name: Scan ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: app
+            build: true
+            image: ticketbridge-app:scan
+            pkg_types: os,library
+          - name: nginx
+            image: nginx:1.30.8-alpine
+            pkg_types: os
+          # Operating system packages only. The image also ships `gosu` (a Go binary that runs once at
+          # start-up to drop root); its Go-library findings belong to upstream and are not reachable
+          # from the network, so they are not a reason to block our pull requests.
+          - name: postgres
+            image: postgres:16.16-bookworm
+            pkg_types: os
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the app image
+        if: matrix.build
+        run: docker build -t "${{ matrix.image }}" .
+      - name: Scan with Trivy
+        # Run from the pinned official image: no third-party action to trust.
+        # Only HIGH/CRITICAL findings that already have a fix fail the job: nothing to do about the rest.
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.cache/trivy:/root/.cache" \
+            aquasec/trivy:0.76.2 image \
+              --scanners vuln --pkg-types ${{ matrix.pkg_types }} \
+              --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress \
+              "${{ matrix.image }}"

@@ -254,12 +254,14 @@ Each phase is one PR (sometimes two). A phase is done when its checklist is tick
 - [x] Checks that stay: `tests/test_frontend.py` renders every kind of page and checks lang/viewport/title, one `h1`, no skipped heading levels, skip link, labels on all fields (including the JS `<template>` blocks), table captions and headers, CSP-safe markup, unique ids, current-page marker
 - [x] Verified in a real browser with axe-core (WCAG 2.0/2.1 A and AA plus best practices) in light, dark and phone views: no violations. Keyboard run: skip link, add/remove blocks, error focus, successful submit
 
-### Phase 6: Production hardening and operations
-- [ ] Nginx: real certificate (replace the self-signed one), HSTS preload decision, CSP once the frontend exists (the rest is already in place from Phase 1)
-- [ ] Structured JSON logs to stdout; `docker compose logs` is enough to debug
-- [ ] Daily `pg_dump` backup with retention, and a tested restore procedure
-- [ ] `docs/DEPLOY.md`: first install on Ubuntu 24.04, upgrade, rollback, backup/restore
-- [ ] Dependency updates via Dependabot; image scan in CI (e.g. Trivy)
+### Phase 6: Production hardening and operations ✅ (except the real certificate)
+- [x] Structured JSON logs on stdout from app, gunicorn, nginx and backup; one `request_id` follows a request from nginx into the app; query strings are never logged
+- [x] Daily `pg_dump` backup service (14 dumps kept, pruned by count), each dump verified by restoring it into a scratch database; the service turns `unhealthy` if backups stop. `scripts/test-backup-restore.sh` proves the whole cycle (data, disaster, restore) and runs in CI
+- [x] TLS operations: `scripts/install-cert.sh` (validates, keeps the old files, reloads nginx, rolls back if nginx refuses). HSTS is configurable and **off** while the certificate is self-signed (it would make the browser warning impossible to click through); CSP stays in the app (no nonces needed)
+- [x] `docs/DEPLOY.md`: first install, operation, upgrade and rollback, backup and restore, TLS, secrets, troubleshooting
+- [x] Dependabot (uv, Docker, Compose, Actions) and a Trivy image scan (app, nginx, postgres) as a separate workflow
+- [ ] **Blocked on a decision:** the real certificate. Needs a hostname and a certificate source (open question 1); the tooling is ready
+- Known limits: backups live on the same server until someone copies `backups/` elsewhere (DEPLOY.md shows how); gunicorn's rate limit is still per worker
 
 ### Phase 7: Later
 - [ ] Notifications (email and/or Slack)

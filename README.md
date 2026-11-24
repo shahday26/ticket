@@ -3,7 +3,7 @@
 Single entry point for requests from **Sales** to the IT teams (**Sysops**, **SOC**, **NOC**).
 See [docs/PLAN.md](docs/PLAN.md) for the scope, data model and the phased build plan.
 
-**Status:** Phases 0–5 done (foundation, Docker Compose, database schema, sign-in and user management, requests and tickets, frontend polish).
+**Status:** Phases 0–6 done (foundation, Docker Compose, database schema, sign-in and user management, requests and tickets, frontend polish, backups/logging/TLS tooling). Waiting on a hostname for the real certificate.
 Sales submit requests; each one is split into a ticket per team (Sysops / SOC / NOC) that the team works from its queue.
 
 ## Run it (Ubuntu 24.04 + Docker)
@@ -16,7 +16,7 @@ git clone https://github.com/moeid404/ticketbridge.git && cd ticketbridge
 cp .env.example .env                           # then edit if you need other ports
 
 docker compose up -d --build
-docker compose ps                              # all three services should be "healthy"
+docker compose ps                              # every service should be "healthy"
 curl -k https://localhost/healthz              # {"status":"ok"}
 curl -k https://localhost/readyz               # {"status":"ok"}  (checks the database too)
 ```
@@ -37,7 +37,10 @@ Browsers will warn about the certificate: it is self-signed, which is fine on th
 | `nginx` | TLS, HTTP→HTTPS redirect, security headers | host ports 80/443 |
 | `migrate` | one-shot job: applies database migrations, then exits | `db` only |
 | `app` | Flask + gunicorn, runs as a non-root user, read-only filesystem | `nginx` only |
-| `db` | PostgreSQL 16, data in the `pgdata` volume | `app` only (internal network) |
+| `db` | PostgreSQL 16, data in the `pgdata` volume | `app` and `backup` (internal network) |
+| `backup` | nightly `pg_dump` into `./backups`, verified by a test restore | `db` only |
+
+Operating it (upgrade, backups and restore, real certificate, troubleshooting): [docs/DEPLOY.md](docs/DEPLOY.md).
 
 Useful commands: `docker compose logs -f app`, `docker compose down` (keeps data),
 `docker compose down -v` (**deletes the database**).

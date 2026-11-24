@@ -63,6 +63,14 @@ jobs:
           curl -fsSk https://localhost/healthz
           curl -fsSk https://localhost/readyz
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)" = "301"
+      - name: HSTS is off while the certificate is self-signed
+        run: |
+          curl -sSkI https://localhost/login | tr -d '\r' | grep -ix 'strict-transport-security: max-age=0'
+      - name: Logs are JSON, one object per line
+        run: |
+          docker compose logs --no-log-prefix --no-color app backup | jq -e . > /dev/null
+      - name: Backup, disaster, restore
+        run: ./scripts/test-backup-restore.sh
       - name: Show logs on failure
         if: failure()
         run: docker compose logs --no-color

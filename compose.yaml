@@ -18,12 +18,13 @@ x-hardening: &hardening
 services:
   nginx:
     <<: *hardening
-    image: nginx:1.28.3-alpine
+    image: nginx:1.30.8-alpine
     ports:
       - "${HTTP_PORT:-80}:8080"
       - "${HTTPS_PORT:-443}:8443"
     environment:
       HTTPS_PORT: ${HTTPS_PORT:-443}
+      HSTS_MAX_AGE: ${HSTS_MAX_AGE:-0}
     volumes:
       # Rendered by the nginx image's entrypoint (envsubst) into /etc/nginx/conf.d/default.conf
       - ./docker/nginx/default.conf:/etc/nginx/templates/default.conf.template:ro
@@ -123,6 +124,44 @@ services:
       timeout: 3s
       retries: 5
       start_period: 20s
+    networks:
+      - backend
+
+  # Nightly pg_dump into ./backups, checked by restoring it into a scratch database. See docs/DEPLOY.md.
+  backup:
+    <<: *hardening
+    image: postgres:16.16-bookworm
+    entrypoint: ["/scripts/backup.sh"]
+    command: ["loop"]
+    user: "999:999"  # the postgres user of the image; it can read the db_password secret
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-ticketbridge}
+      PGDATABASE: ${POSTGRES_DB:-ticketbridge}
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+    secrets:
+      - db_password
+    volumes:
+      - ./scripts/backup.sh:/scripts/backup.sh:ro
+      - ./backups:/backups
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:  # on a first install the tables must exist before the first backup
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/scripts/backup.sh", "healthcheck"]
+      interval: 1h
+      timeout: 10s
+      retries: 1
+      start_period: 10m   # the first backup runs right after start...
+      start_interval: 5s  # ...so check often until it has, then once an hour
     networks:
       - backend
 

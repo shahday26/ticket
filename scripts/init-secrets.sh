@@ -8,7 +8,7 @@
 # so ownership is set to the users inside the containers:
 #   secret_key   owner 10001 (app)                  mode 0400
 #   db_password  owner 10001 (app), group 999 (postgres)  mode 0440
-# This needs root, so the script uses sudo when not run as root.
+# It also creates ./backups for the backup service. All of this needs root, so the script uses sudo when not run as root.
 set -euo pipefail
 
 APP_UID=10001
@@ -41,3 +41,10 @@ $SUDO chown "${APP_UID}:${APP_UID}" secrets/secret_key
 $SUDO chmod 0400 secrets/secret_key
 $SUDO chown "${APP_UID}:${PG_GID}" secrets/db_password
 $SUDO chmod 0440 secrets/db_password
+
+# Backup directory for the `backup` service (runs as the postgres user, uid/gid 999). Dumps hold every
+# ticket and password hash, so only that user and root can read them.
+$SUDO mkdir -p backups
+$SUDO chown "${PG_GID}:${PG_GID}" backups
+$SUDO chmod 0750 backups
+echo "ready   backups/ (owner ${PG_GID}, mode 0750)"
