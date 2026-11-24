@@ -19,6 +19,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # A new PostgreSQL major version cannot open the old data directory: it needs a dump and
+      # restore (pg_upgrade), planned by hand. Patch releases of 16.x still arrive.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      # Stay on nginx's stable line (even minor versions, 1.30.x). Mainline (1.31.x) is not wanted.
+      - dependency-name: nginx
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
