@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros.html" import field %}
+{% block title %}Sign in · Ticketbridge{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>Ticketbridge</h1>
+<form class="card" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.username, autocomplete="username", autofocus=true) }}
+  {{ field(form.password, autocomplete="current-password") }}
+  {{ form.submit(class="primary") }}
+</form>
+{% endblock %}

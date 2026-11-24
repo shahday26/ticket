@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import field %}
+{% block title %}New user · Ticketbridge{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>New user</h1>
+<form class="card" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.username, autocomplete="off") }}
+  {{ field(form.full_name, autocomplete="off") }}
+  {{ field(form.role) }}
+  {{ field(form.password, autocomplete="new-password") }}
+  <p class="mute">The user must change this password at first sign-in.</p>
+  <div class="actions">{{ form.submit(class="primary") }} <a href="{{ url_for('admin.user_list') }}">Cancel</a></div>
+</form>
+{% endblock %}

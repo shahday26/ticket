@@ -85,6 +85,7 @@ services:
       DB_USER: ${POSTGRES_USER:-ticketbridge}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      SESSION_LIFETIME_HOURS: ${SESSION_LIFETIME_HOURS:-8}
       GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
     secrets:
       - secret_key

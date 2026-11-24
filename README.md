@@ -3,7 +3,7 @@
 Single entry point for requests from **Sales** to the IT teams (**Sysops**, **SOC**, **NOC**).
 See [docs/PLAN.md](docs/PLAN.md) for the scope, data model and the phased build plan.
 
-**Status:** Phases 0–2 done (foundation, Docker Compose, database schema). The app currently serves
+**Status:** Phases 0–3 done (foundation, Docker Compose, database schema, sign-in and user management). The app currently serves
 only health endpoints; features arrive phase by phase.
 
 ## Run it (Ubuntu 24.04 + Docker)
@@ -20,6 +20,15 @@ docker compose ps                              # all three services should be "h
 curl -k https://localhost/healthz              # {"status":"ok"}
 curl -k https://localhost/readyz               # {"status":"ok"}  (checks the database too)
 ```
+
+Create the first admin (it asks for the password; 12+ characters):
+
+```bash
+docker compose run --rm migrate flask --app "app:create_app()" create-admin
+```
+
+Then open `https://<server>/`, sign in, and add the other users under **Users**. Users created
+by an admin must choose their own password at first sign-in.
 
 Browsers will warn about the certificate: it is self-signed, which is fine on the test server.
 

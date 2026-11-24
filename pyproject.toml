@@ -13,6 +13,10 @@ dependencies = [
     "pydantic-settings>=2.6,<3",
     "gunicorn>=23,<28",
     "flask-migrate>=4.0,<5",
+    "flask-login>=0.6.3,<1",
+    "flask-wtf>=1.2,<2",
+    "argon2-cffi>=23.1",
+    "flask-limiter>=3.8,<5",
 ]
 
 [dependency-groups]
@@ -23,6 +27,7 @@ dev = [
     "mypy>=1.13",
     "pre-commit>=4",
     "types-flask-migrate>=4.1.0.20260508",
+    "types-wtforms>=3.3.0.20261122",
 ]
 
 [tool.uv]
@@ -49,7 +54,7 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S106"]  # assert is how pytest works; fake passwords in fixtures
+"tests/**" = ["S101", "S105", "S106"]  # assert is how pytest works; fake passwords in fixtures
 
 [tool.mypy]
 python_version = "3.12"
@@ -61,3 +66,12 @@ plugins = ["pydantic.mypy"]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = ["db: test needs a running PostgreSQL (see tests/conftest.py)"]
+
+# These libraries ship no type information; their calls are treated as untyped.
+[[tool.mypy.overrides]]
+module = ["flask_login", "flask_wtf", "flask_wtf.csrf"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["app.auth.routes"]
+disallow_untyped_decorators = false

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros.html" import field %}
+{% block title %}{{ user.username }} · Ticketbridge{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>{{ user.username }}</h1>
+<form class="card" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.full_name) }}
+  {{ field(form.role) }}
+  <label>{{ form.is_active() }} {{ form.is_active.label.text }}</label>
+  <div class="actions">{{ form.submit(class="primary") }} <a href="{{ url_for('admin.user_list') }}">Back</a></div>
+</form>
+<form class="card" method="post" action="{{ url_for('admin.user_reset_password', user_id=user.id) }}" novalidate>
+  {{ reset_form.hidden_tag() }}
+  {{ field(reset_form.password, autocomplete="new-password") }}
+  {{ reset_form.submit() }}
+</form>
+{% endblock %}

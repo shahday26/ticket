@@ -1,0 +1,6 @@
+{% macro field(f) %}
+<label>{{ f.label.text }}
+  {{ f(**kwargs) }}
+  {% for error in f.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+</label>
+{% endmacro %}

@@ -222,13 +222,17 @@ Each phase is one PR (sometimes two). A phase is done when its checklist is tick
 - Not enforced by the database (done in the service layer, Phase 4): custom partitions must not exceed the disk size; ticket status transitions.
 - Differences from the draft above: `users.team` was dropped (a user's team is their role); enums are `VARCHAR` + `CHECK`, not native PostgreSQL enums, so adding a value is a simple migration.
 
-### Phase 3: Authentication and users
-- [ ] Sign in / sign out with Flask-Login, Argon2 hashes
-- [ ] CSRF on all forms, secure cookie settings, session timeout
-- [ ] Rate limit on sign-in
-- [ ] `flask create-admin` CLI to bootstrap the first admin
-- [ ] Admin UI: create user, change role/team, reset password, deactivate
-- [ ] Role-based access decorators + tests for every role/route pair
+### Phase 3: Authentication and users ✅
+- [x] Sign in / sign out with Flask-Login; Argon2id password hashes (re-hashed automatically if the parameters change)
+- [x] **Secure by default:** every route requires sign-in unless it is explicitly public; admin pages are admin-only
+- [x] CSRF token on every POST (Flask-WTF), `Secure`/`HttpOnly`/`SameSite=Lax` cookie, session timeout (8 h), new session at sign-in
+- [x] Brute-force protection: per-IP rate limit on `/login` and per-account lockout (5 failures → 5 min); one generic error message, so responses never reveal whether a user exists, is locked or is deactivated
+- [x] Password policy per NIST 800-63B (12–128 characters, no composition rules); changing a password signs out every other session
+- [x] Safe `next=` redirects (no open redirect), `Cache-Control: no-store`, strict Content-Security-Policy (no inline scripts or styles)
+- [x] `flask create-admin` CLI for the first admin
+- [x] Admin UI: create user, change name/role, deactivate/reactivate, reset password (temporary, must be changed at next sign-in); an admin cannot lock themselves out and the last active admin cannot be removed
+- [x] Tests for every role/route pair, lockout, session handling and the admin rules
+- Known limit: the per-IP rate limit counts per gunicorn worker (in-memory). The per-account lockout is shared (database). A shared store (Redis) can be added if needed.
 
 ### Phase 4: Requests and tickets
 - [ ] Sales form: client, client type, new VMs or modifications (same flow as the prototype)

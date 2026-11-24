@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Home · Ticketbridge{% endblock %}
+{% block content %}
+<h1>Welcome, {{ current_user.full_name }}</h1>
+<div class="card">
+  <p>You are signed in as <strong>{{ current_user.role.value }}</strong>.</p>
+  <p class="mute">Requests and tickets arrive in the next phase.</p>
+</div>
+{% endblock %}

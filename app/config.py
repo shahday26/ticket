@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     # Security
     secret_key: SecretStr = Field(min_length=32)
     session_cookie_secure: bool = True
+    session_lifetime_hours: int = Field(default=8, ge=1, le=72)
+    rate_limit_enabled: bool = True
 
     # Database
     db_host: str = "db"
