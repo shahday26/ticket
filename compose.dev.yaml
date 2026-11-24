@@ -1,0 +1,18 @@
+# Local development overrides. Never used on the server.
+#   docker compose -f compose.yaml -f compose.dev.yaml up --build
+# Runs the Flask dev server with reload and the code mounted from your checkout.
+
+services:
+  app:
+    command: ["flask", "--app", "app:create_app()", "run", "--host", "0.0.0.0", "--port", "8000", "--debug"]
+    environment:
+      SESSION_COOKIE_SECURE: "false"
+      LOG_LEVEL: DEBUG
+    volumes:
+      - ./app:/app/app:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"

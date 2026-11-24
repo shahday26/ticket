@@ -1,0 +1,21 @@
+# Only what the image needs goes into the build context.
+.git
+.github
+.venv
+venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+tests
+docs
+docker
+secrets
+.env
+.env.*
+*.db
+compose*.yaml
+certs

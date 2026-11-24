@@ -1,5 +1,47 @@
 # Ticketbridge
 
-Single entry point for requests from Sales to the IT teams (Sysops, SOC, NOC).
+Single entry point for requests from **Sales** to the IT teams (**Sysops**, **SOC**, **NOC**).
+See [docs/PLAN.md](docs/PLAN.md) for the scope, data model and the phased build plan.
 
-See [docs/PLAN.md](docs/PLAN.md) for the build plan.
+**Status:** Phase 0–1 done (foundation and Docker Compose skeleton). The app currently serves
+only health endpoints; features arrive phase by phase.
+
+## Run it (Ubuntu 24.04 + Docker)
+
+```bash
+git clone https://github.com/moeid404/ticketbridge.git && cd ticketbridge
+
+./scripts/init-secrets.sh                      # random SECRET_KEY and DB password -> ./secrets/ (uses sudo)
+./scripts/gen-selfsigned-cert.sh <server-ip-or-name>   # self-signed TLS cert -> ./certs/
+cp .env.example .env                           # then edit if you need other ports
+
+docker compose up -d --build
+docker compose ps                              # all three services should be "healthy"
+curl -k https://localhost/healthz              # {"status":"ok"}
+curl -k https://localhost/readyz               # {"status":"ok"}  (checks the database too)
+```
+
+Browsers will warn about the certificate: it is self-signed, which is fine on the test server.
+
+| Service | What it does | Reachable from |
+|---|---|---|
+| `nginx` | TLS, HTTP→HTTPS redirect, security headers | host ports 80/443 |
+| `app` | Flask + gunicorn, runs as a non-root user, read-only filesystem | `nginx` only |
+| `db` | PostgreSQL 16, data in the `pgdata` volume | `app` only (internal network) |
+
+Useful commands: `docker compose logs -f app`, `docker compose down` (keeps data),
+`docker compose down -v` (**deletes the database**).
+
+## Develop
+
+```bash
+uv sync                      # installs into .venv (Python 3.12)
+uv run ruff check . && uv run ruff format --check . && uv run mypy
+uv run pytest                # tests marked `db` need PostgreSQL, see tests/conftest.py
+```
+
+Dependencies are pinned in `uv.lock`; change them with `uv add <pkg>` / `uv lock --upgrade-package <pkg>`.
+
+## Workflow
+
+One branch, `main`. Each change goes through a short-lived branch and a PR; CI must pass; the PR is merged and the branch deleted.

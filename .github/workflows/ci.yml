@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types, tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16.16-bookworm
+        env:
+          POSTGRES_USER: ticketbridge
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: ticketbridge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ticketbridge -d ticketbridge_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.32"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest --cov=app --cov-report=term-missing
+
+  docker:
+    name: Build image and smoke test the stack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare secrets, certificate and env
+        run: |
+          ./scripts/init-secrets.sh
+          ./scripts/gen-selfsigned-cert.sh localhost
+          cp .env.example .env
+      - name: Validate compose file
+        run: docker compose config -q
+      - name: Build and start
+        run: docker compose up -d --build --wait --wait-timeout 120
+      - name: Smoke test through nginx (HTTPS, self-signed)
+        run: |
+          curl -fsSk https://localhost/healthz
+          curl -fsSk https://localhost/readyz
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)" = "301"
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop
+        if: always()
+        run: docker compose down -v
