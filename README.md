@@ -3,7 +3,7 @@
 Single entry point for requests from **Sales** to the IT teams (**Sysops**, **SOC**, **NOC**).
 See [docs/PLAN.md](docs/PLAN.md) for the scope, data model and the phased build plan.
 
-**Status:** Phase 0–1 done (foundation and Docker Compose skeleton). The app currently serves
+**Status:** Phases 0–2 done (foundation, Docker Compose, database schema). The app currently serves
 only health endpoints; features arrive phase by phase.
 
 ## Run it (Ubuntu 24.04 + Docker)
@@ -26,6 +26,7 @@ Browsers will warn about the certificate: it is self-signed, which is fine on th
 | Service | What it does | Reachable from |
 |---|---|---|
 | `nginx` | TLS, HTTP→HTTPS redirect, security headers | host ports 80/443 |
+| `migrate` | one-shot job: applies database migrations, then exits | `db` only |
 | `app` | Flask + gunicorn, runs as a non-root user, read-only filesystem | `nginx` only |
 | `db` | PostgreSQL 16, data in the `pgdata` volume | `app` only (internal network) |
 
@@ -39,6 +40,9 @@ uv sync                      # installs into .venv (Python 3.12)
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run pytest                # tests marked `db` need PostgreSQL, see tests/conftest.py
 ```
+
+Database changes: edit the models, then `uv run flask --app "app:create_app()" db migrate -m "what changed"`,
+review the generated file in `migrations/versions/`, and commit it. CI fails if models and migrations differ.
 
 Dependencies are pinned in `uv.lock`; change them with `uv add <pkg>` / `uv lock --upgrade-package <pkg>`.
 

@@ -15,6 +15,7 @@ from collections.abc import Iterator
 import pytest
 from flask import Flask
 from flask.testing import FlaskClient
+from sqlalchemy.orm import Session
 
 from app import create_app
 from app.config import Settings
@@ -43,3 +44,49 @@ def app(settings: Settings) -> Iterator[Flask]:
 @pytest.fixture
 def client(app: Flask) -> FlaskClient:
     return app.test_client()
+
+
+# ---- database fixtures (tests marked ``db``) ----
+
+
+@pytest.fixture(scope="session")
+def migrated_app() -> Iterator[Flask]:
+    """An app whose test database was rebuilt from scratch by running the migrations."""
+    from flask_migrate import upgrade
+    from sqlalchemy import text
+
+    from app.extensions import db
+
+    cfg = Settings(
+        secret_key="test-" + "x" * 40,
+        db_host=os.environ.get("TEST_DB_HOST", "localhost"),
+        db_port=int(os.environ.get("TEST_DB_PORT", "5432")),
+        db_name=os.environ.get("TEST_DB_NAME", "ticketbridge_test"),
+        db_user=os.environ.get("TEST_DB_USER", "ticketbridge"),
+        db_password=os.environ.get("TEST_DB_PASSWORD", "test"),
+        session_cookie_secure=False,
+    )
+    app = create_app(cfg)
+    app.config.update(TESTING=True)
+    with app.app_context():
+        db.session.execute(text("DROP SCHEMA public CASCADE"))
+        db.session.execute(text("CREATE SCHEMA public"))
+        db.session.commit()
+        upgrade()
+        yield app
+        db.session.remove()
+        db.engine.dispose()
+
+
+@pytest.fixture
+def session(migrated_app: Flask) -> Iterator[Session]:
+    """A database session; every table is emptied after the test."""
+    from sqlalchemy import text
+
+    from app.extensions import db
+
+    yield db.session
+    db.session.rollback()
+    tables = ", ".join(t.name for t in db.metadata.sorted_tables)
+    db.session.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+    db.session.commit()

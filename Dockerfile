@@ -34,6 +34,7 @@ WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 COPY gunicorn.conf.py ./
 COPY app ./app
+COPY migrations ./migrations
 
 USER ticketbridge:ticketbridge
 EXPOSE 8000

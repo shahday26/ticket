@@ -214,11 +214,13 @@ Each phase is one PR (sometimes two). A phase is done when its checklist is tick
 
 **Result:** `docker compose up -d` on the VM shows a healthy stack.
 
-### Phase 2: Database and models
-- [ ] SQLAlchemy models from the data model above
-- [ ] Alembic initial migration; `entrypoint.sh` runs `flask db upgrade` before Gunicorn
-- [ ] Seed command for local dev only
-- [ ] Model tests against Postgres in CI
+### Phase 2: Database and models ✅
+- [x] SQLAlchemy 2 typed models for the data model above (`app/models/`), with CHECK constraints for ranges and enums
+- [x] Alembic (Flask-Migrate) with an initial migration; constraint naming convention so migrations stay deterministic
+- [x] Migrations run as a one-shot `migrate` service in Compose; `app` starts only after it succeeds
+- [x] Tests on PostgreSQL: round trips, constraints, cascade/restrict rules, "models match migrations", downgrade/upgrade
+- Not enforced by the database (done in the service layer, Phase 4): custom partitions must not exceed the disk size; ticket status transitions.
+- Differences from the draft above: `users.team` was dropped (a user's team is their role); enums are `VARCHAR` + `CHECK`, not native PostgreSQL enums, so adding a value is a simple migration.
 
 ### Phase 3: Authentication and users
 - [ ] Sign in / sign out with Flask-Login, Argon2 hashes

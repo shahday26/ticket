@@ -45,6 +45,35 @@ services:
     networks:
       - frontend
 
+  # One-shot job: applies database migrations, then exits. The app starts only after it succeeds,
+  # so migrations never run concurrently from several gunicorn workers.
+  migrate:
+    build: .
+    image: ticketbridge-app:${APP_VERSION:-latest}
+    command: ["flask", "--app", "app:create_app()", "db", "upgrade"]
+    restart: "no"
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-ticketbridge}
+      DB_USER: ${POSTGRES_USER:-ticketbridge}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    secrets:
+      - secret_key
+      - db_password
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+
   app:
     <<: *hardening
     build: .
@@ -68,6 +97,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     networks:
       - frontend
       - backend
