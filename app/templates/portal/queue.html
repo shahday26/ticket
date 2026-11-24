@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "portal/_status.html" import chip, pager %}
+{% block title %}Queue · Ticketbridge{% endblock %}
+{% block content %}
+<h1>Queue</h1>
+<form class="card filters" method="get" action="{{ url_for('portal.queue') }}">
+  <label>Client <input name="q" value="{{ filters.q }}" maxlength="100"></label>
+  <label>Status
+    <select name="status">
+      <option value="">Active</option>
+      {% for s in statuses %}<option value="{{ s.value }}" {{ 'selected' if filters.status == s.value }}>{{ s.value|pretty }}</option>{% endfor %}
+    </select>
+  </label>
+  {% if current_user.role.value == 'admin' %}
+  <label>Team
+    <select name="team">
+      <option value="">All</option>
+      {% for t in teams %}<option value="{{ t.value }}" {{ 'selected' if filters.team == t.value }}>{{ t.value|upper }}</option>{% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <label><input type="checkbox" name="mine" value="1" {{ 'checked' if filters.mine }}> Assigned to me</label>
+  <label><input type="checkbox" name="all" value="1" {{ 'checked' if filters.all }}> Include finished</label>
+  <button type="submit">Filter</button>
+</form>
+{% if not page.items %}
+<div class="card mute">Nothing here.</div>
+{% else %}
+<div class="card">
+<table>
+  <tr><th>#</th><th>Client</th><th>Team</th><th>Status</th><th>Assigned</th><th>Waiting since</th></tr>
+  {% for t in page.items %}
+  <tr>
+    <td><a href="{{ url_for('portal.ticket_detail', ticket_id=t.id) }}">#{{ t.id }}</a></td>
+    <td>{{ t.request.client_name }}</td>
+    <td>{{ t.team.value|upper }}</td>
+    <td>{{ chip(t.status.value) }}</td>
+    <td>{{ t.assignee.username if t.assignee else '—' }}</td>
+    <td class="mute">{{ t.created_at|when }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{{ pager(page, 'portal.queue', q=filters.q, status=filters.status, team=filters.team, mine='1' if filters.mine else None, all='1' if filters.all else None) }}
+{% endif %}
+{% endblock %}

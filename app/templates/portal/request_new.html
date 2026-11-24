@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}New request · Ticketbridge{% endblock %}
+{% block content %}
+<h1>New request</h1>
+<div id="errors" class="flash error" role="alert" hidden></div>
+<form id="request-form" novalidate>
+  <div class="card">
+    <label>Client name <input name="client_name" maxlength="200" required autocomplete="off"></label>
+    <fieldset>
+      <legend>Client type</legend>
+      <label class="inline"><input type="radio" name="client_type" value="new" checked> New client <span class="mute">first order</span></label>
+      <label class="inline"><input type="radio" name="client_type" value="existing"> Existing client <span class="mute">already has services with us</span></label>
+    </fieldset>
+    <fieldset id="what" hidden>
+      <legend>What do you need?</legend>
+      <label class="inline"><input type="radio" name="kind" value="new_vms" checked> Add new VMs <span class="mute">Sysops</span></label>
+      <label class="inline"><input type="radio" name="kind" value="modify"> Modify existing VMs <span class="mute">resources: Sysops · ACL: SOC · bandwidth: NOC</span></label>
+    </fieldset>
+  </div>
+
+  <section id="vms-section">
+    <div id="vms"></div>
+    <button type="button" data-action="add-vm">+ Add another VM</button>
+  </section>
+
+  <section id="changes-section" hidden>
+    <div id="changes"></div>
+    <button type="button" data-action="add-change">+ Add another change</button>
+    <p class="mute">One ticket is created for each team involved.</p>
+  </section>
+
+  <div class="card">
+    <label>Notes for IT (optional) <textarea name="notes" rows="3" maxlength="5000"></textarea></label>
+    <button type="submit" class="primary">Submit request</button>
+  </div>
+</form>
+
+{# Building blocks cloned by request_form.js. <template> content is inert and CSP-safe. #}
+<template id="tpl-vm">
+  <div class="card vm">
+    <div class="hd"><h3>VM</h3><button type="button" class="link" data-action="remove" data-target=".vm">Remove VM</button></div>
+    <div class="row">
+      <label>VM name <input data-f="name" maxlength="63" autocomplete="off"></label>
+      <label>Operating system
+        <select data-f="os">{% for o in os_choices %}<option>{{ o }}</option>{% endfor %}</select>
+      </label>
+      <label>CPU (vCPU) <input data-f="vcpu" type="number" min="1" max="128" value="2"></label>
+      <label>RAM (GB) <input data-f="ram_gb" type="number" min="1" max="2048" value="4"></label>
+    </div>
+    <div class="disks"></div>
+    <button type="button" data-action="add-disk">+ Add disk</button>
+    <label>VM notes (optional) <textarea data-f="notes" rows="2" maxlength="5000"></textarea></label>
+  </div>
+</template>
+
+<template id="tpl-disk">
+  <div class="disk">
+    <div class="row">
+      <label>Disk size (GB) <input data-f="size_gb" type="number" min="1" max="65536" value="50"></label>
+      <label>Partitioning
+        <select data-f="partitioning"><option value="default">Default</option><option value="custom">Custom partitions</option></select>
+      </label>
+      <div class="end"><button type="button" class="link" data-action="remove" data-target=".disk">Remove disk</button></div>
+    </div>
+    <div class="parts" hidden>
+      <div class="part-list"></div>
+      <button type="button" data-action="add-part">+ Add partition</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-part">
+  <div class="part">
+    <label>Mount point / drive <input data-f="mount_point" placeholder="/var or D:" maxlength="128"></label>
+    <label>Size (GB) <input data-f="size_gb" type="number" min="1"></label>
+    <label>Filesystem
+      <select data-f="filesystem"><option>ext4</option><option>xfs</option><option>swap</option><option>ntfs</option></select>
+    </label>
+    <div class="end"><button type="button" class="link" data-action="remove" data-target=".part">Remove</button></div>
+  </div>
+</template>
+
+<template id="tpl-change">
+  <div class="card change">
+    <div class="hd"><h3>Change</h3><button type="button" class="link" data-action="remove" data-target=".change">Remove change</button></div>
+    <label>Change type
+      <select data-f="type">
+        <option value="resources">Resources (Sysops)</option>
+        <option value="acl">ACL (SOC)</option>
+        <option value="bandwidth">Bandwidth (NOC)</option>
+      </select>
+    </label>
+    <div class="row fields"></div>
+  </div>
+</template>
+
+<template id="tpl-fields-resources">
+  <label>VM name <input data-f="target_vm" maxlength="200"></label>
+  <label>New vCPU <input data-f="vcpu" type="number" min="1" max="128"></label>
+  <label>New RAM (GB) <input data-f="ram_gb" type="number" min="1" max="2048"></label>
+  <label>Add disk (GB) <input data-f="add_disk_gb" type="number" min="1"></label>
+  <label>Other details <input data-f="details" maxlength="5000"></label>
+</template>
+
+<template id="tpl-fields-acl">
+  <label>VM name / IP <input data-f="target_vm" maxlength="200"></label>
+  <label>Direction <select data-f="direction"><option value="inbound">Inbound</option><option value="outbound">Outbound</option></select></label>
+  <label>Source <input data-f="source" maxlength="200"></label>
+  <label>Destination <input data-f="destination" maxlength="200"></label>
+  <label>Port / protocol <input data-f="port_protocol" maxlength="200" placeholder="443/tcp"></label>
+  <label>Action <select data-f="action"><option value="allow">Allow</option><option value="deny">Deny</option></select></label>
+  <label>Other details <input data-f="details" maxlength="5000"></label>
+</template>
+
+<template id="tpl-fields-bandwidth">
+  <label>VM name / IP <input data-f="target_vm" maxlength="200"></label>
+  <label>Bandwidth (Mbps) <input data-f="mbps" type="number" min="1"></label>
+  <label>Other details <input data-f="details" maxlength="5000"></label>
+</template>
+
+<script src="{{ url_for('static', filename='js/request_form.js') }}" defer></script>
+{% endblock %}

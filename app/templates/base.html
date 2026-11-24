@@ -3,15 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}Ticketbridge{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
 {% if current_user.is_authenticated %}
 <header class="top">
-  <a class="brand" href="{{ url_for('main.index') }}">Ticketbridge</a>
+  <a class="brand" href="{{ url_for('portal.home') }}">Ticketbridge</a>
   <nav>
-    <a href="{{ url_for('main.index') }}">Home</a>
+    <a href="{{ url_for('portal.home') }}">Home</a>
+    {% if current_user.role.value in ('sales', 'admin') %}
+    <a href="{{ url_for('portal.request_new') }}">New request</a>
+    <a href="{{ url_for('portal.request_list') }}">Requests</a>
+    {% endif %}
+    {% if current_user.role.value in ('sysops', 'soc', 'noc', 'admin') %}
+    <a href="{{ url_for('portal.queue') }}">Queue</a>
+    {% endif %}
     {% if current_user.role.value == 'admin' %}
     <a href="{{ url_for('admin.user_list') }}">Users</a>
     {% endif %}

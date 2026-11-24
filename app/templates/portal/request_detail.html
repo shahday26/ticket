@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "portal/_status.html" import chip %}
+{% from "portal/_ticket_body.html" import body %}
+{% block title %}Request #{{ req.id }} · Ticketbridge{% endblock %}
+{% block content %}
+<h1>Request #{{ req.id }} {{ chip(overall) }}</h1>
+<div class="card">
+  <p><strong>{{ req.client_name }}</strong>
+     <span class="mute">({{ req.client_type.value }} client) · {{ 'New VMs' if req.kind.value == 'new_vms' else 'Modify existing VMs' }}
+     · created {{ req.created_at|when }} by {{ req.created_by.username }}</span></p>
+  {% if req.notes %}<p>{{ req.notes }}</p>{% endif %}
+</div>
+{% for t in req.tickets %}
+<div class="card">
+  <h2><a href="{{ url_for('portal.ticket_detail', ticket_id=t.id) }}">Ticket #{{ t.id }}</a>
+      · {{ t.team.value|upper }} {{ chip(t.status.value) }}
+      {% if t.assignee %}<span class="mute">· {{ t.assignee.username }}</span>{% endif %}</h2>
+  {{ body(t) }}
+  {% set last = t.events|last %}
+  {% if last and last.comment %}<p class="mute">Latest: {{ last.actor.username }}: {{ last.comment }}</p>{% endif %}
+</div>
+{% endfor %}
+{% if can_cancel %}
+<form class="card" method="post" action="{{ url_for('portal.request_cancel', request_id=req.id) }}">
+  {{ cancel_form.hidden_tag() }}
+  <label>{{ cancel_form.comment.label.text }} {{ cancel_form.comment(rows=2) }}</label>
+  {{ cancel_form.submit(class="danger") }}
+  <span class="mute">Possible only while no team has started.</span>
+</form>
+{% endif %}
+{% endblock %}

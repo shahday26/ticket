@@ -1,0 +1,30 @@
+{# What the ticket asks for: VMs to create, or changes to apply. #}
+{% macro body(ticket) %}
+  {% for vm in ticket.vm_specs %}
+  <div class="item">
+    <strong>{{ vm.name }}</strong>
+    <span class="mute">{{ vm.os }} · {{ vm.vcpu }} vCPU · {{ vm.ram_gb }} GB RAM</span>
+    {% if vm.notes %}<div class="mute">{{ vm.notes }}</div>{% endif %}
+    <ul>
+      {% for disk in vm.disks %}
+      <li>Disk {{ disk.position }}: {{ disk.size_gb }} GB,
+        {% if disk.partitioning.value == 'default' %}default partitioning
+        {% else %}{% for p in disk.partitions %}{{ p.mount_point }} {{ p.size_gb }} GB {{ p.filesystem.value }}{{ '; ' if not loop.last }}{% endfor %}
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+  {% for change in ticket.changes %}
+  <div class="item">
+    <strong>{{ change.type.value|pretty }}</strong>
+    <span class="mute">on {{ change.target_vm }}</span>
+    <ul>
+      {% for key, value in change.details.items() %}
+      <li>{{ key|pretty }}: {{ value }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+{% endmacro %}

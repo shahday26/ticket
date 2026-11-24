@@ -31,3 +31,43 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .mute{color:var(--mute)}
 .actions{display:flex;gap:8px;align-items:center;margin-top:8px}
 form.inline{display:inline}
+
+/* ---- requests and tickets ---- */
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:15px;margin:0}
+fieldset{border:0;padding:0;margin:0 0 12px}
+legend{font-size:13px;color:var(--mute);padding:0;margin-bottom:6px}
+label.inline{display:inline-flex;gap:6px;align-items:center;margin:0 18px 6px 0;color:var(--ink);font-size:15px}
+label.inline input{width:auto;margin:0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.end{align-self:end;margin-bottom:12px}
+.disk{border-left:3px solid var(--acc);padding-left:12px;margin:10px 0}
+.part{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end}
+.card .card{background:var(--bg)}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.filters label{margin:0}
+.item{padding:8px 0;border-bottom:1px dashed var(--line)}
+.item:last-child{border:0}
+.item ul{margin:4px 0 0;padding-left:20px}
+.timeline{list-style:none;margin:0 0 16px;padding:0}
+.timeline li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.timeline .comment{margin-top:2px;white-space:pre-wrap}
+.pager{display:flex;gap:16px;align-items:center}
+button.danger{color:var(--bad);border-color:var(--bad)}
+.chip.s-open{color:var(--acc)}
+.chip.s-in_progress,.chip.s-in_progress{color:#a65f00}
+.chip.s-done{color:var(--ok)}
+.chip.s-rejected,.chip.s-cancelled{color:var(--bad)}
+.chip.s-partly_done{color:var(--ok)}
+[hidden]{display:none!important}
+@media(max-width:560px){.part{grid-template-columns:1fr 1fr}}
+
+/* ---- polish ---- */
+input[type=submit]{display:inline-block;width:auto;margin:0;padding:7px 14px;cursor:pointer}
+input[type=submit].primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+input[type=submit].danger{color:var(--bad);border-color:var(--bad)}
+header.top a{color:var(--mute);text-decoration:none}
+header.top a:hover{color:var(--acc)}
+label textarea{margin-bottom:4px}
+.assign{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}

@@ -53,11 +53,11 @@ def create_app(settings: Settings | None = None) -> Flask:
     from app.admin.routes import bp as admin_bp
     from app.auth import routes as auth_routes
     from app.health import bp as health_bp
-    from app.main.routes import bp as main_bp
+    from app.portal import routes as portal_routes
 
     app.register_blueprint(health_bp)
     auth_routes.init_app(app)
-    app.register_blueprint(main_bp)
+    portal_routes.register(app)
     app.register_blueprint(admin_bp)
     cli.init_app(app)
 

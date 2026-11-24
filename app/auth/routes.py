@@ -40,7 +40,7 @@ def load_user(session_id: str) -> User | None:
 
 def safe_next_url(target: str | None) -> str:
     """Only follow ``next`` to a path on this site (prevents open redirects)."""
-    default = url_for("main.index")
+    default = url_for("portal.home")
     if not target or not target.startswith("/") or target.startswith("//") or "\\" in target:
         return default
     parts = urlsplit(target)
@@ -62,7 +62,7 @@ def require_login() -> Response | None:
 @limiter.limit("10 per minute", methods=["POST"])
 def login() -> str | Response:
     if current_user.is_authenticated:
-        return redirect(url_for("main.index"))
+        return redirect(url_for("portal.home"))
     form = LoginForm()
     if form.validate_on_submit():
         result = users.authenticate(form.username.data or "", form.password.data or "")
@@ -104,7 +104,7 @@ def change_password() -> str | Response:
                 session.permanent = True
                 log.info("password changed user=%r", user.username)
                 flash("Your password was changed.", "info")
-                return redirect(url_for("main.index"))
+                return redirect(url_for("portal.home"))
     return render_template("auth/change_password.html", form=form)
 
 

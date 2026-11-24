@@ -234,14 +234,16 @@ Each phase is one PR (sometimes two). A phase is done when its checklist is tick
 - [x] Tests for every role/route pair, lockout, session handling and the admin rules
 - Known limit: the per-IP rate limit counts per gunicorn worker (in-memory). The per-account lockout is shared (database). A shared store (Redis) can be added if needed.
 
-### Phase 4: Requests and tickets
-- [ ] Sales form: client, client type, new VMs or modifications (same flow as the prototype)
-- [ ] Pydantic validation, clear per-field errors
-- [ ] Routing service: one ticket per owning team, linked to the request
-- [ ] Team queue: filter by status, assigned to me, search by client, pagination
-- [ ] Ticket page: details, lifecycle actions, assign, comments, full history
-- [ ] Sales "My requests": request with all its tickets and their status; cancel while open
-- [ ] Tests for routing, lifecycle and permissions
+### Phase 4: Requests and tickets ✅
+- [x] Sales form: client, client type, new VMs or modifications. Dynamic parts (add VM / disk / partition / change) are a static JS file that posts JSON; no inline scripts
+- [x] Pydantic validation with readable per-field errors (VM names, vCPU/RAM/disk bounds, partitions must fit the disk and use each mount point once, one schema per change type, unknown fields rejected)
+- [x] Routing service: one ticket per owning team, linked to the request, created in one transaction
+- [x] Ticket state machine in one place (`services/lifecycle.py`): open → in progress → done, reject needs a comment, only an admin re-opens (with a reason)
+- [x] Visibility in one place (`services/access.py`): Sales see their own requests, a team sees its own tickets, admin sees all; anything else is a 404
+- [x] Team queue: filter by status, "assigned to me", client search, team (admin), pagination; finished tickets hidden by default
+- [x] Ticket page: details, status change, assignment to an active team member, comments, full history
+- [x] Sales: "My requests" with every ticket's status, and cancel while no team has started
+- [x] Tests: schemas, lifecycle, every role/route combination, filters/pagination, XSS escaping, plus a real-browser run against the Docker stack
 
 ### Phase 5: Frontend quality
 - [ ] Shared layout, light/dark theme, works on narrow screens

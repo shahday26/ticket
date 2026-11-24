@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "portal/_status.html" import chip, pager %}
+{% block title %}Requests · Ticketbridge{% endblock %}
+{% block content %}
+<h1>Requests</h1>
+<p><a class="btn primary" href="{{ url_for('portal.request_new') }}">New request</a></p>
+{% if not page.items %}
+<div class="card mute">No requests yet.</div>
+{% else %}
+<div class="card">
+<table>
+  <tr><th>#</th><th>Client</th><th>What</th><th>Tickets</th><th>Created</th>{% if current_user.role.value == 'admin' %}<th>By</th>{% endif %}</tr>
+  {% for r in page.items %}
+  <tr>
+    <td><a href="{{ url_for('portal.request_detail', request_id=r.id) }}">#{{ r.id }}</a></td>
+    <td>{{ r.client_name }}{% if r.client_type.value == 'new' %} <span class="mute">(new client)</span>{% endif %}</td>
+    <td>{{ 'New VMs' if r.kind.value == 'new_vms' else 'Modify' }}</td>
+    <td>{% for t in r.tickets %}{{ t.team.value|upper }} {{ chip(t.status.value) }} {% endfor %}</td>
+    <td class="mute">{{ r.created_at|when }}</td>
+    {% if current_user.role.value == 'admin' %}<td>{{ r.created_by.username }}</td>{% endif %}
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{{ pager(page, 'portal.request_list') }}
+{% endif %}
+{% endblock %}
