@@ -1,6 +1,11 @@
+{# A labelled form field. When it has errors the input is marked invalid and points at its messages. #}
 {% macro field(f) %}
+{% set attrs = {'aria-invalid': 'true', 'aria-describedby': f.id ~ '-errors'} if f.errors else {} %}
 <label>{{ f.label.text }}
-  {{ f(**kwargs) }}
-  {% for error in f.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+  {{ f(**dict(kwargs, **attrs)) }}
+  {% if f.errors %}<span id="{{ f.id }}-errors">{% for error in f.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</span>{% endif %}
 </label>
 {% endmacro %}
+
+{# The CSRF token of a form. Pages with several forms pass a different uid for each, so ids stay unique. #}
+{% macro csrf(form, uid) %}{% if form.csrf_token is defined %}{{ form.csrf_token(id=uid ~ '-csrf') }}{% endif %}{% endmacro %}

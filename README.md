@@ -3,7 +3,7 @@
 Single entry point for requests from **Sales** to the IT teams (**Sysops**, **SOC**, **NOC**).
 See [docs/PLAN.md](docs/PLAN.md) for the scope, data model and the phased build plan.
 
-**Status:** Phases 0–4 done (foundation, Docker Compose, database schema, sign-in and user management, requests and tickets).
+**Status:** Phases 0–5 done (foundation, Docker Compose, database schema, sign-in and user management, requests and tickets, frontend polish).
 Sales submit requests; each one is split into a ticket per team (Sysops / SOC / NOC) that the team works from its queue.
 
 ## Run it (Ubuntu 24.04 + Docker)

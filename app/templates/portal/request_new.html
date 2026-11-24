@@ -2,7 +2,8 @@
 {% block title %}New request · Ticketbridge{% endblock %}
 {% block content %}
 <h1>New request</h1>
-<div id="errors" class="flash error" role="alert" hidden></div>
+<div id="errors" class="flash error" role="alert" tabindex="-1" hidden></div>
+<p id="live" class="sr-only" role="status"></p>
 <form id="request-form" novalidate>
   <div class="card">
     <label>Client name <input name="client_name" maxlength="200" required autocomplete="off"></label>
@@ -38,7 +39,7 @@
 {# Building blocks cloned by request_form.js. <template> content is inert and CSP-safe. #}
 <template id="tpl-vm">
   <div class="card vm">
-    <div class="hd"><h3>VM</h3><button type="button" class="link" data-action="remove" data-target=".vm">Remove VM</button></div>
+    <div class="hd"><h2 data-title="VM">VM</h2><button type="button" class="link" data-action="remove" data-target=".vm">Remove VM</button></div>
     <div class="row">
       <label>VM name <input data-f="name" maxlength="63" autocomplete="off"></label>
       <label>Operating system
@@ -55,6 +56,7 @@
 
 <template id="tpl-disk">
   <div class="disk">
+    <p class="disk-title" data-title="Disk">Disk</p>
     <div class="row">
       <label>Disk size (GB) <input data-f="size_gb" type="number" min="1" max="65536" value="50"></label>
       <label>Partitioning
@@ -82,7 +84,7 @@
 
 <template id="tpl-change">
   <div class="card change">
-    <div class="hd"><h3>Change</h3><button type="button" class="link" data-action="remove" data-target=".change">Remove change</button></div>
+    <div class="hd"><h2 data-title="Change">Change</h2><button type="button" class="link" data-action="remove" data-target=".change">Remove change</button></div>
     <label>Change type
       <select data-f="type">
         <option value="resources">Resources (Sysops)</option>

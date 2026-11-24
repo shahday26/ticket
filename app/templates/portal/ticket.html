@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "portal/_status.html" import chip %}
 {% from "portal/_ticket_body.html" import body %}
-{% from "macros.html" import field %}
+{% from "macros.html" import field, csrf %}
 {% block title %}Ticket #{{ ticket.id }} · Ticketbridge{% endblock %}
 {% block content %}
 <h1>Ticket #{{ ticket.id }} · {{ ticket.team.value|upper }} {{ chip(ticket.status.value) }}</h1>
@@ -26,18 +26,18 @@
   <h2>Work on this ticket</h2>
   {% if targets %}
   <form method="post" action="{{ url_for('portal.ticket_status', ticket_id=ticket.id) }}">
-    {{ status_form.hidden_tag() }}
+    {{ csrf(status_form, "status") }}
     {{ field(status_form.status) }}
     {{ field(status_form.comment, rows=2) }}
     <p class="mute">A comment is required to reject or re-open a ticket.</p>
-    {{ status_form.submit(class="primary") }}
+    {{ status_form.submit(class="primary", id="status-submit") }}
   </form>
   {% endif %}
   {% if not final %}
   <form method="post" action="{{ url_for('portal.ticket_assign', ticket_id=ticket.id) }}" class="assign">
-    {{ assign_form.hidden_tag() }}
+    {{ csrf(assign_form, "assign") }}
     {{ field(assign_form.assignee) }}
-    {{ assign_form.submit() }}
+    {{ assign_form.submit(id="assign-submit") }}
   </form>
   {% endif %}
 </div>
@@ -60,9 +60,9 @@
     {% endfor %}
   </ul>
   <form method="post" action="{{ url_for('portal.ticket_comment', ticket_id=ticket.id) }}">
-    {{ comment_form.hidden_tag() }}
+    {{ csrf(comment_form, "comment") }}
     {{ field(comment_form.text, rows=3) }}
-    {{ comment_form.submit() }}
+    {{ comment_form.submit(id="comment-submit") }}
   </form>
 </div>
 {% endblock %}

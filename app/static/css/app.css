@@ -1,73 +1,133 @@
-:root{--bg:#eef1f4;--panel:#fff;--ink:#17212b;--mute:#5d6b79;--line:#d5dce3;--acc:#1f5eff;--acc-ink:#fff;--ok:#1b7f4b;--bad:#b3261e}
-@media(prefers-color-scheme:dark){:root{--bg:#10161c;--panel:#1a222a;--ink:#e6ebf0;--mute:#93a1af;--line:#2d3945;--acc:#5b8cff;--acc-ink:#0b1220;--ok:#4cc38a;--bad:#ff7b72}}
+/* Ticketbridge styles. One file, no build step. Colours are variables; dark mode follows the system. */
+
+:root{
+  color-scheme:light dark;
+  --bg:#eef1f4;--panel:#fff;--ink:#17212b;--mute:#566574;--line:#cdd5dd;
+  --acc:#1f5eff;--acc-ink:#fff;--ok:#1b7f4b;--warn:#8a4b00;--bad:#b3261e;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#10161c;--panel:#1a222a;--ink:#e6ebf0;--mute:#9aa8b5;--line:#33404c;
+    --acc:#6e9bff;--acc-ink:#0b1220;--ok:#4cc38a;--warn:#f0a64a;--bad:#ff8a82;
+  }
+}
+
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header.top{display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
-header.top .brand{font-weight:700;color:var(--ink);text-decoration:none;margin-right:8px}
-header.top nav{display:flex;gap:12px;flex:1}
-header.top nav a{color:var(--mute);text-decoration:none}
-header.top nav a:hover,header.top nav a[aria-current]{color:var(--acc)}
-header.top .who{color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---- links, focus ---- */
+a{color:var(--acc);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main:focus{outline:none}
+.skip{position:absolute;left:8px;top:-60px;z-index:10;padding:8px 14px;border-radius:6px;background:var(--acc);color:var(--acc-ink);font-weight:600;text-decoration:none}
+.skip:focus{top:8px}
+
+/* ---- header ---- */
+header.top{display:flex;align-items:center;gap:8px 16px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header.top a{text-decoration:none}
+header.top .brand{font-weight:700;color:var(--ink);padding:6px 0}
+.main-nav{display:flex;flex-wrap:wrap;gap:0 4px;flex:1}
+.main-nav a{color:var(--mute);padding:8px 10px;border-radius:6px;border-bottom:2px solid transparent}
+.main-nav a:hover{color:var(--ink)}
+.main-nav a[aria-current]{color:var(--acc);font-weight:600;border-bottom-color:var(--acc);border-radius:6px 6px 0 0}
+.account{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
+.account .who{font-size:13px}
+.account a{color:var(--mute);padding:8px 4px}
+.account a:hover,.account a[aria-current]{color:var(--acc)}
+
+/* ---- page ---- */
 main{max-width:980px;margin:24px auto;padding:0 16px}
 main.narrow{max-width:380px;margin-top:10vh}
-h1{font-size:22px;margin:0 0 16px}
+h1{font-size:22px;margin:0 0 16px;line-height:1.3}
+h2{font-size:17px;margin:0 0 10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.card .card{background:var(--bg)}
+.mute{color:var(--mute)}
+
+/* ---- forms ---- */
 label{display:block;font-size:13px;color:var(--mute);margin-bottom:12px}
 input,select,textarea{display:block;width:100%;margin-top:3px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit}
-input[type=checkbox]{display:inline-block;width:auto;margin:0 6px 0 0}
-button,.btn{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
-button.primary,.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
-button.link{border:0;background:none;color:var(--mute);padding:0}
-:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.flash{padding:10px 14px;border-radius:6px;margin-bottom:12px}
-.flash.error{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
-.flash.info{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
-.field-error{color:var(--bad);font-size:13px;margin-top:2px}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
-th{font-size:13px;color:var(--mute);font-weight:600}
-.chip{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid currentColor}
-.chip.on{color:var(--ok)}.chip.off{color:var(--bad)}
-.mute{color:var(--mute)}
-.actions{display:flex;gap:8px;align-items:center;margin-top:8px}
-form.inline{display:inline}
-
-/* ---- requests and tickets ---- */
-h2{font-size:17px;margin:0 0 10px}
-h3{font-size:15px;margin:0}
+input[aria-invalid=true]{border-color:var(--bad)}
+input[type=checkbox],input[type=radio]{display:inline-block;width:auto;margin:0 6px 0 0}
+input[type=submit]{display:inline-block;width:auto;margin:0}
 fieldset{border:0;padding:0;margin:0 0 12px}
 legend{font-size:13px;color:var(--mute);padding:0;margin-bottom:6px}
-label.inline{display:inline-flex;gap:6px;align-items:center;margin:0 18px 6px 0;color:var(--ink);font-size:15px}
+label.inline{display:inline-flex;gap:6px;align-items:center;margin:0 18px 6px 0;color:var(--ink);font-size:15px;flex-wrap:wrap}
 label.inline input{width:auto;margin:0}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
-.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+label textarea{margin-bottom:4px}
+.field-error{display:block;color:var(--bad);font-size:13px;margin-top:2px}
+
+button,.btn,input[type=submit]{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block;min-height:36px}
+button:hover,.btn:hover,input[type=submit]:hover{border-color:var(--mute)}
+button.primary,.btn.primary,input[type=submit].primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+button.danger,input[type=submit].danger{color:var(--bad);border-color:var(--bad)}
+button.link{border:0;background:none;color:var(--mute);padding:4px 0;min-height:0;text-decoration:underline;text-underline-offset:2px}
+button.link:hover{color:var(--ink)}
+button:disabled{opacity:.6;cursor:progress}
+form.inline{display:inline}
+
+.flash{padding:10px 14px;border-radius:6px;margin-bottom:12px;border:1px solid currentColor}
+.flash.error{background:color-mix(in srgb,var(--bad) 12%,var(--panel));color:var(--bad)}
+.flash.info{background:color-mix(in srgb,var(--ok) 12%,var(--panel));color:var(--ok)}
+.flash:focus{outline-offset:2px}
+
+/* ---- tables: scroll sideways inside their card instead of widening the page ---- */
+.table-wrap{overflow-x:auto;padding:8px 12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
+td:first-child{white-space:nowrap}
+
+/* ---- status chips (text carries the meaning; colour only supports it) ---- */
+.chip{display:inline-block;white-space:nowrap;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.chip.on,.chip.s-done,.chip.s-partly_done{color:var(--ok)}
+.chip.off,.chip.s-rejected,.chip.s-cancelled{color:var(--bad)}
+.chip.s-open{color:var(--acc)}
+.chip.s-in_progress{color:var(--warn)}
+
+/* ---- requests and tickets ---- */
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px;align-items:end}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.hd h2{font-size:15px;margin:0}
 .end{align-self:end;margin-bottom:12px}
 .disk{border-left:3px solid var(--acc);padding-left:12px;margin:10px 0}
-.part{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end}
-.card .card{background:var(--bg)}
-.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-.filters label{margin:0}
+.disk-title{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+.part{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:0 8px;align-items:end}
+.filters{display:flex;flex-wrap:wrap;gap:0 12px;align-items:end}
+.filters label{margin-bottom:12px}
+.filters button{margin-bottom:12px}
 .item{padding:8px 0;border-bottom:1px dashed var(--line)}
 .item:last-child{border:0}
 .item ul{margin:4px 0 0;padding-left:20px}
 .timeline{list-style:none;margin:0 0 16px;padding:0}
 .timeline li{padding:6px 0;border-bottom:1px dashed var(--line)}
 .timeline .comment{margin-top:2px;white-space:pre-wrap}
-.pager{display:flex;gap:16px;align-items:center}
-button.danger{color:var(--bad);border-color:var(--bad)}
-.chip.s-open{color:var(--acc)}
-.chip.s-in_progress,.chip.s-in_progress{color:#a65f00}
-.chip.s-done{color:var(--ok)}
-.chip.s-rejected,.chip.s-cancelled{color:var(--bad)}
-.chip.s-partly_done{color:var(--ok)}
-[hidden]{display:none!important}
-@media(max-width:560px){.part{grid-template-columns:1fr 1fr}}
-
-/* ---- polish ---- */
-input[type=submit]{display:inline-block;width:auto;margin:0;padding:7px 14px;cursor:pointer}
-input[type=submit].primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
-input[type=submit].danger{color:var(--bad);border-color:var(--bad)}
-header.top a{color:var(--mute);text-decoration:none}
-header.top a:hover{color:var(--acc)}
-label textarea{margin-bottom:4px}
+.pager{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .assign{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.actions{display:flex;gap:8px;align-items:center;margin-top:8px}
+
+/* ---- narrow screens ---- */
+@media(max-width:640px){
+  main{margin:16px auto}
+  main.narrow{margin-top:5vh}
+  .card{padding:12px}
+  .main-nav{flex-basis:100%;order:3;border-top:1px solid var(--line);padding-top:4px}
+  header.top .brand{margin-right:auto}
+  .part{grid-template-columns:1fr 1fr}
+  .part .end{grid-column:1 / -1;margin-top:-4px}
+}
+
+/* ---- touch screens: comfortable targets ---- */
+@media(pointer:coarse){
+  button,.btn,input[type=submit],input,select{min-height:44px}
+  input[type=checkbox],input[type=radio]{min-height:0;width:22px;height:22px}
+  button.link{min-height:44px;padding:0 4px}
+  .main-nav a,.account a{padding:12px 10px}
+}
+
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

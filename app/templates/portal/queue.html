@@ -26,9 +26,10 @@
 {% if not page.items %}
 <div class="card mute">Nothing here.</div>
 {% else %}
-<div class="card">
+<div class="card table-wrap" role="region" aria-label="Tickets" tabindex="0">
 <table>
-  <tr><th>#</th><th>Client</th><th>Team</th><th>Status</th><th>Assigned</th><th>Waiting since</th></tr>
+  <caption class="sr-only">Tickets</caption>
+  <tr><th scope="col">#</th><th scope="col">Client</th><th scope="col">Team</th><th scope="col">Status</th><th scope="col">Assigned</th><th scope="col">Waiting since</th></tr>
   {% for t in page.items %}
   <tr>
     <td><a href="{{ url_for('portal.ticket_detail', ticket_id=t.id) }}">#{{ t.id }}</a></td>

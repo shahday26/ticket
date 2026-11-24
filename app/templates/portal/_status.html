@@ -1,10 +1,10 @@
 {% macro chip(status) %}<span class="chip s-{{ status|replace(' ', '_') }}">{{ status|pretty }}</span>{% endmacro %}
 {% macro pager(page, endpoint) %}
 {% if page.pages > 1 %}
-<p class="pager">
+<nav class="pager" aria-label="Pagination">
   {% if page.has_prev %}<a href="{{ url_for(endpoint, page=page.prev_num, **kwargs) }}">&larr; Newer</a>{% endif %}
   <span class="mute">Page {{ page.page }} of {{ page.pages }} ({{ page.total }})</span>
   {% if page.has_next %}<a href="{{ url_for(endpoint, page=page.next_num, **kwargs) }}">Older &rarr;</a>{% endif %}
-</p>
+</nav>
 {% endif %}
 {% endmacro %}

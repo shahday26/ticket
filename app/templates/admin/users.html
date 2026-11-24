@@ -3,9 +3,10 @@
 {% block content %}
 <h1>Users</h1>
 <p><a class="btn primary" href="{{ url_for('admin.user_new') }}">New user</a></p>
-<div class="card">
+<div class="card table-wrap" role="region" aria-label="Users" tabindex="0">
 <table>
-  <tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Last sign-in</th><th></th></tr>
+  <caption class="sr-only">Users</caption>
+  <tr><th scope="col">Username</th><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last sign-in</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
   {% for u in users %}
   <tr>
     <td>{{ u.username }}</td>
@@ -13,7 +14,7 @@
     <td>{{ u.role.value }}</td>
     <td><span class="chip {{ 'on' if u.is_active else 'off' }}">{{ 'active' if u.is_active else 'inactive' }}</span></td>
     <td class="mute">{{ u.last_login_at.strftime('%Y-%m-%d %H:%M UTC') if u.last_login_at else 'never' }}</td>
-    <td><a href="{{ url_for('admin.user_edit', user_id=u.id) }}">Edit</a></td>
+    <td><a href="{{ url_for('admin.user_edit', user_id=u.id) }}">Edit<span class="sr-only"> {{ u.username }}</span></a></td>
   </tr>
   {% endfor %}
 </table>

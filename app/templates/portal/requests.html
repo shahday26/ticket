@@ -7,9 +7,10 @@
 {% if not page.items %}
 <div class="card mute">No requests yet.</div>
 {% else %}
-<div class="card">
+<div class="card table-wrap" role="region" aria-label="Requests" tabindex="0">
 <table>
-  <tr><th>#</th><th>Client</th><th>What</th><th>Tickets</th><th>Created</th>{% if current_user.role.value == 'admin' %}<th>By</th>{% endif %}</tr>
+  <caption class="sr-only">Requests</caption>
+  <tr><th scope="col">#</th><th scope="col">Client</th><th scope="col">What</th><th scope="col">Tickets</th><th scope="col">Created</th>{% if current_user.role.value == 'admin' %}<th scope="col">By</th>{% endif %}</tr>
   {% for r in page.items %}
   <tr>
     <td><a href="{{ url_for('portal.request_detail', request_id=r.id) }}">#{{ r.id }}</a></td>

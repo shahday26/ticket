@@ -245,10 +245,14 @@ Each phase is one PR (sometimes two). A phase is done when its checklist is tick
 - [x] Sales: "My requests" with every ticket's status, and cancel while no team has started
 - [x] Tests: schemas, lifecycle, every role/route combination, filters/pagination, XSS escaping, plus a real-browser run against the Docker stack
 
-### Phase 5: Frontend quality
-- [ ] Shared layout, light/dark theme, works on narrow screens
-- [ ] Static JS only for dynamic form parts (add VM, add disk, add partition)
-- [ ] Accessibility basics: labels, focus states, keyboard use
+### Phase 5: Frontend quality ✅
+- [x] Shared layout: skip link, labelled main navigation with the current page marked (`aria-current`), one `h1` per page, tables that scroll inside their card instead of widening the page
+- [x] Light/dark theme follows the system (`color-scheme` too, so form controls match); every colour pair checked for WCAG AA contrast in both themes (this fixed unreadable links and the "in progress" chip in dark mode)
+- [x] Narrow screens (checked at 375 px): header and navigation wrap into rows, forms stack, 44 px touch targets on touch screens, no sideways page scroll on any page
+- [x] Static JS only for the dynamic form parts. Blocks are numbered ("VM 2", "Disk 1"), buttons say what they act on ("Remove disk 1 of VM 2"), focus moves into a new block and to a neighbour after a removal, server errors take focus, the last block cannot be removed (announced)
+- [x] Forms: every field has a label, errors are tied to their field (`aria-invalid`, `aria-describedby`), flash messages use `role="status"` / `role="alert"`, ids are unique on pages with several forms
+- [x] Checks that stay: `tests/test_frontend.py` renders every kind of page and checks lang/viewport/title, one `h1`, no skipped heading levels, skip link, labels on all fields (including the JS `<template>` blocks), table captions and headers, CSP-safe markup, unique ids, current-page marker
+- [x] Verified in a real browser with axe-core (WCAG 2.0/2.1 A and AA plus best practices) in light, dark and phone views: no violations. Keyboard run: skip link, add/remove blocks, error focus, successful submit
 
 ### Phase 6: Production hardening and operations
 - [ ] Nginx: real certificate (replace the self-signed one), HSTS preload decision, CSP once the frontend exists (the rest is already in place from Phase 1)
